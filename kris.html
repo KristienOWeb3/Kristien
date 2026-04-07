@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kristien Animated Wave</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: "Courier New", Courier, monospace;
+            overflow: hidden;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* Limits the max width of the display */
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        canvas {
+            width: 100%; /* Makes the canvas responsive */
+            height: auto;
+            display: block;
+        }
+
+        h1 {
+            text-align: center;
+            letter-spacing: 12px; /* Adjusted letter-spacing for the name 'Kristien' */
+            font-weight: normal;
+            font-size: 26px; /* Sized down slightly to fit the longer name nicely */
+            margin-top: 15px; /* Increased margin for better spacing */
+            margin-left: 12px; /* Offsets the visual imbalance from letter-spacing */
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="canvas-container">
+        <canvas id="pulsar" width="800" height="800"></canvas>
+        <h1>Kristien</h1>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('pulsar');
+        const ctx = canvas.getContext('2d');
+        
+        const width = canvas.width;
+        const height = canvas.height;
+        
+        // Configuration
+        const numLines = 65;
+        const lineSpacing = height / (numLines + 4);
+        let time = 0;
+
+        function draw() {
+            // Clear the canvas with a black background
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#fff';
+
+            // Draw lines from top to bottom so lower lines overlap higher ones
+            for (let i = 0; i < numLines; i++) {
+                ctx.beginPath();
+                
+                let baseY = (i + 2) * lineSpacing;
+                
+                let points = [];
+                // Calculate points across the width of the canvas
+                for (let x = 0; x <= width; x += 5) {
+                    // Create a bell curve (Gaussian distribution) to keep waves in the center
+                    let centerDist = x - width / 2;
+                    let variance = Math.exp(-(centerDist * centerDist) / 45000); 
+
+                    // Generate flowing wave math
+                    let wave1 = Math.sin(x * 0.015 + time + i * 0.2);
+                    let wave2 = Math.cos(x * 0.03 - time * 1.5 + i * 0.1);
+                    let noise = Math.sin(x * 0.1 + time * 2) * 0.5;
+
+                    // Combine waves and multiply by variance so edges stay flat
+                    let amplitude = 120; // Maximum height of the peaks
+                    let yOffset = (wave1 + wave2 + noise) * variance * amplitude;
+
+                    // Ensure waves generally point "up" like mountains
+                    yOffset = Math.abs(yOffset) * 0.8;
+
+                    points.push({ x: x, y: baseY - yOffset });
+                }
+
+                // Move to the start of the line
+                ctx.moveTo(points[0].x, points[0].y);
+
+                // Draw the wave path
+                for (let p of points) {
+                    ctx.lineTo(p.x, p.y);
+                }
+
+                // To create the solid look where front lines hide back lines,
+                // we fill the space under the line with black.
+                ctx.lineTo(width, height + 100);
+                ctx.lineTo(0, height + 100);
+                
+                ctx.fillStyle = '#000';
+                ctx.fill(); // Fill black below the line
+
+                // Finally, draw the white stroke
+                ctx.stroke(); 
+            }
+
+            // Increment time to animate the waves
+            time += 0.02;
+            
+            // Loop the animation
+            requestAnimationFrame(draw);
+        }
+
+        // Start the animation
+        draw();
+    </script>
+</body>
+</html>
